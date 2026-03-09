@@ -11,7 +11,7 @@
 #include <inttypes.h>
 #include <stddef.h>
 
-#ifdef __cplusplus
+#if defined(__cplusplus) && !defined(FPXLIB_NO_EXTERN_C)
 extern "C" {
 #endif
 
@@ -2203,7 +2203,7 @@ FPXStatus FPX_SetImageInWorldAffineMatrix (
 	FPXImageInWorld*    theImage,
 	FPXAffineMatrix*  mat);
 
-#ifdef __cplusplus
+#if defined(__cplusplus) && !defined(FPXLIB_NO_EXTERN_C)
 }
 #endif
 /****************************************************************************/

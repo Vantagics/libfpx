@@ -8,6 +8,10 @@ include(GNUInstallDirs)
 
 option(BUILD_SHARED_LIBS "Build shared libraries" ON)
 
+if(WIN32 AND BUILD_SHARED_LIBS)
+  set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
+
 set(CMAKE_C_STANDARD 90)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS ON)
@@ -211,3 +215,31 @@ install(EXPORT libfpxTargets
   NAMESPACE libfpx::
   DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/libfpx
 )
+
+if(WIN32)
+  set(FPX_TOOL_SOURCES ${FPX_SOURCES})
+  list(REMOVE_ITEM FPX_TOOL_SOURCES jpeg/dllmain.c)
+
+  add_executable(fpx2bmp
+    samples/fpx2bmp.cpp
+    ${FPX_TOOL_SOURCES}
+  )
+
+  target_include_directories(fpx2bmp PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/basics
+    ${CMAKE_CURRENT_SOURCE_DIR}/fpx
+    ${CMAKE_CURRENT_SOURCE_DIR}/jpeg
+    ${CMAKE_CURRENT_SOURCE_DIR}/ole
+    ${CMAKE_CURRENT_SOURCE_DIR}/oless
+    ${CMAKE_CURRENT_SOURCE_DIR}/oless/h
+    ${CMAKE_CURRENT_SOURCE_DIR}/ri_image
+    ${CMAKE_CURRENT_BINARY_DIR}
+  )
+
+  target_compile_definitions(fpx2bmp PRIVATE _WINDOWS WIN32_LEAN_AND_MEAN NOMINMAX STRICT)
+
+  if(MSVC)
+    target_compile_definitions(fpx2bmp PRIVATE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
+  endif()
+endif()
